@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Character Counter</title>
+  <style>
+    body {
+      margin: 0;
+    }
+    :root {
+      --color-bg: white;
+      --color-text: black;
+    }
+
+    body.dark {
+      --color-bg: black;
+      --color-text: white;
+    }
+
+    body {
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      transition: 0.3s;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 1rem;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+    }
+
+    textarea {
+      width: 100%;
+      height: 150px;
+      margin-top: 1rem;
+      padding: 1rem;
+      background-color: #1e1e1e;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      resize: none;
+      font-size: 1rem;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1.5rem;
+    }
+
+    .stat {
+      flex: 1;
+      margin: 0 0.5rem;
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+      color: white;
+    }
+
+    .purple { background-color: #8e44ad; }
+    .orange { background-color: #e67e22; }
+    .red { background-color: #e74c3c; }
+
+    .density {
+      margin-top: 2rem;
+    }
+
+    .density h2 {
+      margin-bottom: 1rem;
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      margin: 4px 0;
+    }
+
+    .bar label {
+      width: 20px;
+      font-weight: bold;
+    }
+
+    .bar progress {
+      flex: 1;
+      height: 10px;
+      margin: 0 10px;
+      accent-color: #8e44ad;
+    }
+
+    .bar span {
+      width: 50px;
+      text-align: right;
+      font-family: monospace;
+    }
+
+    #para {
+      display: flex;
+      justify-content: end;
+      margin-top: -10px;
+      font-size: 1rem;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    #check {
+      width: 25px;
+      height: 17px;
+    }
+
+    .modebtn {
+      color: #fff;
+      width: 120px;
+      height: 45px;
+      background-color: hotpink;
+      border-radius: 18px;
+      text-align: center;
+      margin-left: 1100px;
+      border: none;
+      margin-top: 25px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <button class="modebtn">🌙 Mode sombre</button>
+
+  <main class="container">
+    <h1>Analyze your text in real-time.</h1>
+    <textarea id="text-input" placeholder="Type here..."></textarea>
+
+    <input type="checkbox" id="check1">
+    <label for="check1">Exclude spaces</label>
+    <p id="para">Approx. reading time: 0 minute</p>
+
+    <div class="stats">
+      <div class="stat purple">
+        <h2 id="char-count">0</h2>
+        <p>Total Characters</p>
+      </div>
+      <div class="stat orange">
+        <h2 id="word-count">0</h2>
+        <p>Word Count</p>
+      </div>
+      <div class="stat red">
+        <h2 id="sentence-count">0</h2>
+        <p>Sentence Count</p>
+      </div>
+    </div>
+
+    <div class="density">
+      <h2>Letter Density</h2>
+      <div id="letter-density"></div>
+    </div>
+  </main>
+
+  <script>
+    // 🌙 Mode sombre
+    const btn = document.querySelector(".modebtn");
+    btn.onclick = function () {
+      document.body.classList.toggle("dark");
+      btn.textContent = document.body.classList.contains("dark")
+        ? "☀️ Mode clair"
+        : "🌙 Mode sombre";
+    };
+
+    // Sélection des éléments
+    const textInput = document.getElementById("text-input");
+    const charCount = document.getElementById("char-count");
+    const wordCount = document.getElementById("word-count");
+    const sentenceCount = document.getElementById("sentence-count");
+    const densityContainer = document.getElementById("letter-density");
+    const checkExclude = document.getElementById("check1");
+
+    // Créer les barres de A à Z
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    letters.forEach(letter => {
+      const div = document.createElement("div");
+      div.classList.add("bar");
+      div.innerHTML = `
+        <label>${letter}</label>
+        <progress id="prog-${letter}" value="0" max="100"></progress>
+        <span id="val-${letter}">0%</span>
+      `;
+      densityContainer.appendChild(div);
+    });
+
+    // Fonction principale
+    function updateStats() {
+      const text = textInput.value;
+      const excludeSpaces = checkExclude.checked;
+
+      // Caractères
+      const charLength = excludeSpaces ? text.replace(/\s/g, "").length : text.length;
+      charCount.textContent = charLength;
+
+      // Mots
+      const words = text.trim().split(/\s+/).filter(Boolean);
+      wordCount.textContent = words.length;
+
+      // Phrases
+      const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+      sentenceCount.textContent = sentences.length;
+
+      // Lettres et fréquences
+      const lettersOnly = text.replace(/[^a-zA-Z]/g, "").toUpperCase();
+      const totalLetters = lettersOnly.length;
+      const freq = {};
+      for (let l of letters) freq[l] = 0;
+      for (let char of lettersOnly) if (freq[char] !== undefined) freq[char]++;
+
+      // Mise à jour barres
+      for (let l of letters) {
+        const percent = totalLetters ? ((freq[l] / totalLetters) * 100).toFixed(1) : 0;
+        document.getElementById(`prog-${l}`).value = percent;
+        document.getElementById(`val-${l}`).textContent = percent + "%";
+      }
+    }
+
+    // 🔁 Mettre à jour sur saisie et quand on coche/décoche
+    textInput.addEventListener("input", updateStats);
+    checkExclude.addEventListener("change", updateStats);
+  </script>
+</body>
+</html>

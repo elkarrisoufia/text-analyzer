@@ -151,11 +151,6 @@
         <p>Sentence Count</p>
       </div>
     </div>
-
-    <div class="density">
-      <h2>Letter Density</h2>
-      <div id="letter-density"></div>
-    </div>
   </main>
 
   <script>
@@ -176,19 +171,7 @@
     const densityContainer = document.getElementById("letter-density");
     const checkExclude = document.getElementById("check1");
 
-    // Créer les barres de A à Z
-    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-    letters.forEach(letter => {
-      const div = document.createElement("div");
-      div.classList.add("bar");
-      div.innerHTML = `
-        <label>${letter}</label>
-        <progress id="prog-${letter}" value="0" max="100"></progress>
-        <span id="val-${letter}">0%</span>
-      `;
-      densityContainer.appendChild(div);
-    });
-
+    
     // Fonction principale
     function updateStats() {
       const text = textInput.value;
@@ -205,20 +188,7 @@
       // Phrases
       const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
       sentenceCount.textContent = sentences.length;
-
-      // Lettres et fréquences
-      const lettersOnly = text.replace(/[^a-zA-Z]/g, "").toUpperCase();
-      const totalLetters = lettersOnly.length;
-      const freq = {};
-      for (let l of letters) freq[l] = 0;
-      for (let char of lettersOnly) if (freq[char] !== undefined) freq[char]++;
-
-      // Mise à jour barres
-      for (let l of letters) {
-        const percent = totalLetters ? ((freq[l] / totalLetters) * 100).toFixed(1) : 0;
-        document.getElementById(`prog-${l}`).value = percent;
-        document.getElementById(`val-${l}`).textContent = percent + "%";
-      }
+    
     }
 
     // 🔁 Mettre à jour sur saisie et quand on coche/décoche
